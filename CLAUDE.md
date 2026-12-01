@@ -12,7 +12,7 @@ Three pieces, driven in this order by the notebook:
 - `app/` — Next.js 16 (App Router, React 19, TypeScript) demo UI + API that encrypts, signs and serves TLS using Vault.
 - `k8s/` — `app.yaml` (namespace, ServiceAccount, Deployment, Service) and `vso.yaml` (VaultConnection, VaultAuth, VaultPKISecret).
 
-Apart from the `_EN` notebook, everything user-facing — notebook prose, code comments, UI strings, error messages — is written in Spanish. Keep it that way. UI strings go in `app/src/lib/i18n.ts`, which holds both `es` (default) and `en`.
+Apart from the `_EN` notebook and `README.md` (English, for repo visitors), everything user-facing — notebook prose, code comments, UI strings, error messages — is written in Spanish. Keep it that way. UI strings go in `app/src/lib/i18n.ts`, which holds both `es` (default) and `en`.
 
 ## Commands
 
