@@ -1,0 +1,159 @@
+/* Generado por brand/build.mjs — no editar a mano. Edita brand/tokens.json. */
+:root {
+  --color-accent: #FF4D1A;
+  --color-accent-ink: #FFFFFF;
+  --color-sticker-red: #F2184F;
+  --color-sticker-blue: #1E7BFF;
+  --color-sticker-green: #14C24F;
+  --color-sticker-yellow: #FFD21F;
+  --color-sticker-purple: #7B5CFF;
+  --color-sticker-teal: #14B8A6;
+  --color-sticker-pink: #FF5FAE;
+  --color-sticker-ink: #0A0A0A;
+  --font-sans: "Allo";
+  --font-mono: "JetBrains Mono Variable";
+  --roundness-display: 80;
+  --roundness-ui: 40;
+  --roundness-text: 0;
+  --type-scale-xs: 0.8125rem;
+  --type-scale-sm: 0.9375rem;
+  --type-scale-base: 1.0625rem;
+  --type-scale-lg: 1.25rem;
+  --type-scale-xl: 1.75rem;
+  --type-scale-2xl: 2.5rem;
+  --type-scale-3xl: 3.75rem;
+  --type-scale-hero: clamp(3rem, 8.5vw, 7rem);
+  --type-scale-kinetic: clamp(2.5rem, 7.5vw, 7rem);
+  --type-scale-mega: clamp(4rem, min(15vw, 19svh), 15rem);
+  --type-weight-text: 420;
+  --type-weight-ui: 560;
+  --type-weight-display: 820;
+  --type-leading-tight: 1;
+  --type-leading-snug: 1.2;
+  --type-leading-body: 1.65;
+  --type-tracking-tight: -0.022em;
+  --type-tracking-label: 0.06em;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-card: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  --layout-measure: 68ch;
+  --layout-max: 1120px;
+  --layout-gutter: clamp(1rem, 4vw, 2rem);
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-fast: 180ms;
+  --motion-base: 420ms;
+  --motion-slow: 900ms;
+  --video-fps: 30;
+  --video-width: 1920;
+  --video-height: 1080;
+  --video-shortWidth: 1080;
+  --video-shortHeight: 1920;
+  color-scheme: light;
+  --c-bg: #F4E8E0;
+  --c-surface: #FBF4EF;
+  --c-surface-2: #EADBD1;
+  --c-border: #DCC9BD;
+  --c-text: #1E1B1A;
+  --c-text-2: #5E524C;
+  --c-text-3: #8F817A;
+  --c-code-bg: #FBF4EF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-bg: #1E1B1A;
+    --c-surface: #282423;
+    --c-surface-2: #322D2B;
+    --c-border: #3D3735;
+    --c-text: #F4E8E0;
+    --c-text-2: #B8ACA5;
+    --c-text-3: #80756F;
+    --c-code-bg: #161413;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #1E1B1A;
+  --c-surface: #282423;
+  --c-surface-2: #322D2B;
+  --c-border: #3D3735;
+  --c-text: #F4E8E0;
+  --c-text-2: #B8ACA5;
+  --c-text-3: #80756F;
+  --c-code-bg: #161413;
+}
+.scheme-light {
+  color-scheme: light;
+  --c-bg: #F4E8E0;
+  --c-surface: #FBF4EF;
+  --c-surface-2: #EADBD1;
+  --c-border: #DCC9BD;
+  --c-text: #1E1B1A;
+  --c-text-2: #5E524C;
+  --c-text-3: #8F817A;
+  --c-code-bg: #FBF4EF;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+.scheme-dark {
+  color-scheme: dark;
+  --c-bg: #1E1B1A;
+  --c-surface: #282423;
+  --c-surface-2: #322D2B;
+  --c-border: #3D3735;
+  --c-text: #F4E8E0;
+  --c-text-2: #B8ACA5;
+  --c-text-3: #80756F;
+  --c-code-bg: #161413;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+/* .scheme-invert: el tema contrario al de la página (p. ej. la navegación). No pone fondo: lo decide la pieza. */
+.scheme-invert {
+  color-scheme: dark;
+  --c-bg: #1E1B1A;
+  --c-surface: #282423;
+  --c-surface-2: #322D2B;
+  --c-border: #3D3735;
+  --c-text: #F4E8E0;
+  --c-text-2: #B8ACA5;
+  --c-text-3: #80756F;
+  --c-code-bg: #161413;
+  color: var(--c-text);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .scheme-invert {
+    color-scheme: light;
+    --c-bg: #F4E8E0;
+    --c-surface: #FBF4EF;
+    --c-surface-2: #EADBD1;
+    --c-border: #DCC9BD;
+    --c-text: #1E1B1A;
+    --c-text-2: #5E524C;
+    --c-text-3: #8F817A;
+    --c-code-bg: #FBF4EF;
+  }
+}
+:root[data-theme="dark"] .scheme-invert {
+  color-scheme: light;
+  --c-bg: #F4E8E0;
+  --c-surface: #FBF4EF;
+  --c-surface-2: #EADBD1;
+  --c-border: #DCC9BD;
+  --c-text: #1E1B1A;
+  --c-text-2: #5E524C;
+  --c-text-3: #8F817A;
+  --c-code-bg: #FBF4EF;
+}

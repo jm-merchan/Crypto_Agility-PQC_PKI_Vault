@@ -1,0 +1,84 @@
+# Aplicación de demo de crypto agility. Se autentica en Vault con su ServiceAccount
+# (Kubernetes auth): no hay token ni secreto de Vault en este manifiesto.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crypto-agility
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: crypto-agility-app
+  namespace: crypto-agility
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crypto-agility-app
+  namespace: crypto-agility
+  labels: { app: crypto-agility-app }
+spec:
+  # Una sola réplica: el historial de operaciones vive en memoria del proceso.
+  replicas: 1
+  selector:
+    matchLabels: { app: crypto-agility-app }
+  template:
+    metadata:
+      labels: { app: crypto-agility-app }
+    spec:
+      serviceAccountName: crypto-agility-app
+      containers:
+        - name: app
+          image: crypto-agility-app:demo
+          imagePullPolicy: Never   # la imagen se construye dentro de minikube
+          ports:
+            - { name: http, containerPort: 3000 }    # interfaz de la demo
+            - { name: https, containerPort: 3443 }   # servicio con TLS (certificado de Vault PKI vía VSO)
+          env:
+            - { name: VAULT_ADDR, value: "https://vault.vault-ca.svc:8200" }
+            # El certificado de Vault lo firma la CA del clúster, que todo pod ya monta.
+            - { name: NODE_EXTRA_CA_CERTS, value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt }
+            - { name: VAULT_K8S_MOUNT, value: kubernetes }
+            - { name: VAULT_K8S_ROLE, value: crypto-agility-app }
+            # Segunda identidad, solo para los botones de "cambiar algoritmo" de la demo.
+            - { name: VAULT_K8S_OPERATOR_ROLE, value: crypto-agility-operator }
+            - { name: TRANSIT_MOUNT, value: transit }
+            - { name: TRANSIT_ENC_KEY, value: app-data }
+            - { name: TRANSIT_SIGN_KEY, value: app-sign }
+            - { name: PKI_MOUNT, value: pki }
+            - { name: PKI_ROLE, value: app }
+            - { name: PKI_CN, value: app.demo.internal }
+            - { name: TLS_DIR, value: /tls }
+            - { name: TLS_PORT, value: "3443" }
+          volumeMounts:
+            - { name: tls, mountPath: /tls, readOnly: true }
+          readinessProbe:
+            httpGet: { path: /api/health, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /api/health, port: http }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: { drop: ["ALL"] }
+      volumes:
+        # Secret que crea y renueva Vault Secrets Operator (k8s/vso.yaml).
+        - name: tls
+          secret:
+            secretName: crypto-agility-app-tls
+            optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crypto-agility-app
+  namespace: crypto-agility
+spec:
+  selector: { app: crypto-agility-app }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+    - { name: https, port: 443, targetPort: https }

@@ -1,0 +1,8 @@
+*.hclic
+*.csv
+.venv/
+.ipynb_checkpoints/
+# Claves de unseal, root token, certificados y ficheros temporales del laboratorio
+.work/
+node_modules/
+.next/

@@ -1,0 +1,50 @@
+# Vault Secrets Operator: pide el certificado TLS de la aplicación a Vault PKI
+# y lo mantiene renovado en un Secret de Kubernetes. La aplicación solo monta el Secret.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultConnection
+metadata:
+  name: vault
+  namespace: crypto-agility
+spec:
+  address: https://vault.vault-ca.svc:8200
+  # Secret con la CA que firma el TLS de Vault (clave ca.crt)
+  caCertSecretRef: vault-cacert
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: vault
+  namespace: crypto-agility
+spec:
+  vaultConnectionRef: vault
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    # VSO se autentica como el ServiceAccount de la aplicación: mismo rol, misma política.
+    role: crypto-agility-app
+    serviceAccount: crypto-agility-app
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultPKISecret
+metadata:
+  name: crypto-agility-app-tls
+  namespace: crypto-agility
+spec:
+  vaultAuthRef: vault
+  mount: pki
+  # Siempre el mismo rol. El algoritmo lo decide quien configura el rol en Vault.
+  role: app
+  commonName: app.demo.internal
+  # Para abrir la interfaz desde tu máquina a través del port-forward: https://localhost:3443
+  altNames: ["localhost"]
+  ipSans: ["127.0.0.1"]
+  format: pem
+  # Vida de 2 min y renovación 90 s antes de caducar: un certificado nuevo cada 30 s,
+  # para que un cambio de algoritmo en el rol se vea enseguida.
+  ttl: 2m
+  expiryOffset: 90s
+  destination:
+    name: crypto-agility-app-tls
+    create: true
+    overwrite: true
+    type: kubernetes.io/tls
