@@ -273,9 +273,10 @@ body:has(.trace) main { padding-bottom: calc(var(--trace-h, 50vh) + var(--space-
 /* Diagrama de flujo: actores con icono en un tono, flechas rotuladas con lo que viaja. Sin bordes. */
 .flow { list-style: none; margin: 0; padding: 0 0 var(--space-2); display: flex; align-items: stretch; gap: var(--space-2); overflow-x: auto; min-height: 5.5rem; }
 .flow li { animation: step-in var(--motion-base) var(--motion-ease) backwards; }
-.f-node { flex: none; box-sizing: border-box; width: 8.5rem; display: grid; justify-items: center; align-content: center; gap: 0.3rem; text-align: center; padding: var(--space-3) var(--space-2); border-radius: var(--radius-md); background: var(--c-bg); color: var(--c-text); }
+/* min-width: la caja crece si el nombre del nodo (p. ej. «Kubernetes») no cabe en el ancho fijo. */
+.f-node { flex: none; box-sizing: border-box; width: 8.5rem; min-width: min-content; display: grid; justify-items: center; align-content: center; gap: 0.3rem; text-align: center; padding: var(--space-3) var(--space-2); border-radius: var(--radius-md); background: var(--c-bg); color: var(--c-text); }
 .f-node .ico { width: 1.75rem; height: 1.75rem; flex: none; }
-.f-node .name { font-weight: 600; }
+.f-node .name { font-weight: 600; overflow-wrap: normal; word-break: keep-all; }
 .f-node small { font-size: inherit; color: var(--c-text-3); }
 /* Flecha: arriba lo que va, abajo lo que vuelve, y entre medias el trazo con sus puntas. */
 .f-edge { flex: 1 1 13rem; min-width: 11rem; display: grid; align-content: center; gap: 0.3rem; text-align: center; color: var(--c-text-2); overflow-wrap: anywhere; }
