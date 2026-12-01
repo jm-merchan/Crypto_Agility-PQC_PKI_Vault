@@ -36,9 +36,9 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .label { text-transform: uppercase; }
 
+/* Sin bordes: las cajas se delimitan alternando los tonos bg, surface y surface-2. */
 .card {
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
   border-radius: var(--radius-card);
 }
 
@@ -46,13 +46,13 @@ button, input, textarea { font: inherit; color: inherit; }
   display: inline-flex; align-items: center; gap: var(--space-2);
   padding: 0.7rem 1.2rem; border-radius: var(--radius-pill);
   font-weight: var(--type-weight-ui); font-variation-settings: "ROND" var(--roundness-ui);
-  text-decoration: none; border: 1px solid var(--c-border); background: var(--c-surface-2); color: var(--c-text);
+  text-decoration: none; border: 0; background: var(--c-surface-2); color: var(--c-text);
   cursor: pointer; white-space: nowrap;
   transition: transform var(--motion-fast) var(--motion-ease);
 }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }
 .btn:disabled { opacity: 0.5; cursor: default; }
-.btn-accent { background: var(--color-accent); color: var(--color-accent-ink); border-color: transparent; }
+.btn-accent { background: var(--color-accent); color: var(--color-accent-ink); }
 .btn-sm { padding: 0.35rem 0.85rem; font-size: var(--type-scale-sm); }
 
 .sticker {
@@ -65,6 +65,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .s-green { background: var(--color-sticker-green); }
 .s-yellow { background: var(--color-sticker-yellow); }
 .s-purple { background: var(--color-sticker-purple); color: var(--color-accent-ink); }
+.s-teal { background: var(--color-sticker-teal); }
+.s-pink { background: var(--color-sticker-pink); }
 
 /* ---- Navegación: píldora flotante en el tema contrario ---- */
 .header {
@@ -99,11 +101,13 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---- Estado: tira compacta en mono ---- */
 .status { margin-top: var(--space-8); display: grid; }
 .dot { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; margin-right: 0.5em; background: var(--c-text-3); }
-.dot.ok, .dot.f-pqc { background: var(--color-sticker-green); }
+.dot.ok, .dot.t-green { background: var(--color-sticker-green); }
 .dot.ko { background: var(--color-sticker-red); }
-.dot.f-classical { background: var(--color-sticker-blue); }
-.dot.f-symmetric { background: var(--color-sticker-yellow); }
-.dot.f-hybrid { background: var(--color-sticker-purple); }
+.dot.t-blue { background: var(--color-sticker-blue); }
+.dot.t-yellow { background: var(--color-sticker-yellow); }
+.dot.t-purple { background: var(--color-sticker-purple); }
+.dot.t-teal { background: var(--color-sticker-teal); }
+.dot.t-pink { background: var(--color-sticker-pink); }
 
 /* ---- Secciones ---- */
 .section { padding-block: var(--space-16); border-top: 1px solid var(--c-border); scroll-margin-top: var(--space-16); }
@@ -119,7 +123,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .timeline li { display: flex; align-items: center; gap: var(--space-3); }
 /* Todas las cajas de versión miden lo mismo, sea cual sea el nombre del algoritmo. */
 .ver { box-sizing: border-box; width: 15rem; align-self: stretch; align-content: start; display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--c-bg); }
-.ver.latest { outline: 2px solid var(--c-text); }
+/* La versión en uso no lleva contorno: se distingue por su rótulo en negrita. */
+.ver.latest > .mono:first-child { color: var(--c-text); font-weight: 700; }
 .ver .mono { margin: 0; }
 /* El nombre más largo (chacha20-poly1305, slh-dsa-sha2-128s) cabe en una línea dentro de la caja. */
 .ver .sticker { max-width: 100%; box-sizing: border-box; white-space: nowrap; font-size: var(--type-scale-sm); }
@@ -130,7 +135,7 @@ button, input, textarea { font: inherit; color: inherit; }
 /* Formularios */
 .form { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .form input {
-  flex: 1; min-width: min(100%, 16rem); padding: 0.7rem 1rem; border: 1px solid var(--c-border);
+  flex: 1; min-width: min(100%, 16rem); padding: 0.7rem 1rem; border: 0;
   background: var(--c-surface-2); border-radius: var(--radius-pill);
 }
 .error { color: var(--color-sticker-red); margin: var(--space-3) 0 0; overflow-wrap: anywhere; }
@@ -188,9 +193,9 @@ footer p { max-width: var(--layout-measure); margin: 0 0 var(--space-2); }
 .options { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .option {
   display: inline-flex; align-items: center; padding: 0.35rem 0.8rem; border-radius: var(--radius-pill);
-  border: 1px solid var(--c-border); background: var(--c-bg); color: var(--c-text-2); cursor: pointer;
+  border: 0; background: var(--c-bg); color: var(--c-text-2); cursor: pointer;
 }
-.option[aria-pressed="true"] { background: var(--c-text); color: var(--c-bg); border-color: transparent; }
+.option[aria-pressed="true"] { background: var(--c-text); color: var(--c-bg); }
 .option small { font-size: inherit; opacity: 0.75; }
 .hint { margin: var(--space-3) 0 0; overflow-wrap: anywhere; }
 .hintp { margin: 0 0 var(--space-4); max-width: var(--layout-measure); color: var(--c-text-2); }

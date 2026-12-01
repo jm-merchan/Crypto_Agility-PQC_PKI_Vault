@@ -22,32 +22,33 @@ export default function TransitArchitecture({ t, kind, k }: { t: Dict; kind: "en
   const after = changed ? latest : null;
   const vb = before ? `v${before.version}` : "v1", va = after ? `v${after.version}` : `v${(before?.version ?? 1) + 1}`;
 
+  // La aplicación va suelta, sin zona, y con varios lenguajes: da igual dónde se ejecute y en qué esté escrita.
   const groups: Group[] = [
-    { x: 40, y: 150, w: 260, h: 270, name: "Kubernetes", icon: "kubernetes", sticker: "blue", light: true },
-    { x: 460, y: 150, w: 460, h: 270, name: "Vault", icon: "vault", sticker: "yellow" },
+    { x: 520, y: 24, w: 400, h: 346, name: "Vault", icon: "vault", sticker: "yellow" },
   ];
-  // Las versiones de la clave viven en el secrets engine Transit.
-  const boxes: Box[] = [{ x: 472, y: 210, w: 436, h: 152, name: "Transit" }];
+  // Las versiones de la clave viven en el secrets engine Transit, apiladas: la anterior arriba y la vigente debajo.
+  const boxes: Box[] = [{ x: 532, y: 78, w: 376, h: 280, name: "Transit" }];
   const nodes: Node[] = [
-    { x: 708, y: 16, w: 188, h: 64, name: a.operator, sub: [a.operatorSub], tone: "surface" },
-    { x: 64, y: 240, w: 212, h: 110, icon: "nextjs", name: a.app, sub: [`transit/${op}/${name}`, a.appSub] },
-    { x: 484, y: 240, w: 200, h: 110, name: `${vb} · ${before?.label ?? "…"}`, sub: [`${a.key} ${name}`, changed ? a.verBefore : a.verNow] },
-    { x: 708, y: 240, w: 188, h: 110, name: after ? `${va} · ${after.label}` : `${va} · ?`, sub: [`${a.key} ${name}`, after ? a.verNow : a.verNext], step: 2 },
+    { x: 64, y: 114, w: 232, h: 232, tone: "surface", icon: ["nextjs", "go", "rust", "python"], name: a.app, sub: [`transit/${op}/${name}`, a.appSub] },
+    { x: 544, y: 114, w: 352, h: 96, name: `${vb} · ${before?.label ?? "…"}`, sub: [`${a.key} ${name}`, changed ? a.verBefore : a.verNow] },
+    { x: 544, y: 250, w: 352, h: 96, name: after ? `${va} · ${after.label}` : `${va} · ?`, sub: [`${a.key} ${name}`, after ? a.verNow : a.verNext], step: 2 },
+    // El operador va debajo de Vault: su flecha sube hasta la versión nueva.
+    { x: 626, y: 446, w: 188, h: 64, tone: "surface", name: a.operator, sub: [a.operatorSub] },
   ];
   const edges: Edge[] = [
     // 1 · Estado inicial: la llamada devuelve un resultado de la versión anterior.
-    { points: [[276, 268], [484, 268]], label: [enc ? a.encrypt : a.sign, `vault:${vb}:…`], at: [404, 240], anchor: "middle", n: 1, nAt: [318, 268] },
+    { points: [[296, 146], [544, 146]], label: [enc ? a.encrypt : a.sign, `vault:${vb}:…`], at: [432, 112], anchor: "middle", n: 1, nAt: [334, 146] },
     // 2 · El cambio: el operador crea la versión nueva. Es el elemento naranja.
-    { points: [[802, 80], [802, 240]], accent: true, label: [`keys/${name}/algorithm`, after ? `type=${after.type}` : "type=…"], at: [780, 108], anchor: "end", n: 2, nAt: [802, 112] },
+    { points: [[720, 446], [720, 346]], accent: true, label: [`keys/${name}/algorithm`, after ? `type=${after.type}` : "type=…"], at: [744, 394], n: 2, nAt: [720, 412] },
     // 3 · Estado final: la misma llamada, ahora con la versión nueva.
-    { points: [[170, 350], [170, 392], [802, 392], [802, 350]], reply: !changed, label: [a.same, `vault:${va}:…`], at: [404, 412], anchor: "middle", n: 3, nAt: [318, 392] },
+    { points: [[296, 298], [544, 298]], reply: !changed, label: [a.same, `vault:${va}:…`], at: [432, 264], anchor: "middle", n: 3, nAt: [334, 298] },
     // 4 · Lo anterior sigue valiendo.
-    { points: [[484, 318], [276, 318]], reply: true, label: [enc ? a.stillDec : a.stillVer], at: [404, 338], anchor: "middle", n: 4, nAt: [318, 318] },
+    { points: [[544, 186], [296, 186]], reply: true, label: [enc ? a.stillDec : a.stillVer], at: [432, 208], anchor: "middle", n: 4, nAt: [334, 186] },
   ];
 
   return (
     <figure className="arch">
-      <Architecture replay={a.replay} title={enc ? a.tTitleEnc : a.tTitleSign} height={450} groups={groups} boxes={boxes} nodes={nodes} edges={edges} />
+      <Architecture replay={a.replay} title={enc ? a.tTitleEnc : a.tTitleSign} height={534} groups={groups} boxes={boxes} nodes={nodes} edges={edges} />
       <figcaption>
         <ol>
           <li><b>{a.initial}</b> {enc ? a.t1Enc : a.t1Sign} <span className="mono">{vb} · {before?.label ?? "…"}</span>.</li>

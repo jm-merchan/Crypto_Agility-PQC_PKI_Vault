@@ -7,7 +7,7 @@ import ToTop from "./ToTop";
 import CertArchitecture from "./CertArchitecture";
 import TransitArchitecture from "./TransitArchitecture";
 import { dict, LANGS, SOURCE_URL, type Dict, type Lang } from "@/lib/i18n";
-import type { Family } from "@/lib/algos";
+import { toneOf, type Family } from "@/lib/algos";
 import type { ParsedCert } from "@/lib/der";
 import { ENC_PRESETS, PKI_PRESETS, SIGN_PRESETS, type Preset } from "@/lib/presets";
 import type { EncEntry, SignEntry } from "@/lib/store";
@@ -37,7 +37,6 @@ type State = {
   ledger: { enc: EncEntry[]; sign: SignEntry[] };
 };
 
-const STICKER: Record<Family, string> = { symmetric: "s-yellow", classical: "s-blue", pqc: "s-green", hybrid: "s-purple" };
 const HISTORY = 10;
 
 const short = (s: string, n = 72) => (s.length > n ? `${s.slice(0, n)}…` : s);
@@ -52,8 +51,8 @@ function trim(v: unknown): unknown {
   return v;
 }
 
-function Chip({ family, children }: { family: Family; children: React.ReactNode }) {
-  return <span className="chip"><span className={`dot f-${family}`} aria-hidden="true" />{children}</span>;
+function Chip({ family, algorithm, children }: { family: Family; algorithm?: string; children: React.ReactNode }) {
+  return <span className="chip"><span className={`dot t-${toneOf(family, algorithm)}`} aria-hidden="true" />{children}</span>;
 }
 
 /** Versiones de una clave de Transit, con el algoritmo de cada una. */
@@ -78,7 +77,7 @@ function Timeline({ k, t, flash, zone }: { k: KeyState; t: Dict; flash: string |
               )}
               <div className={`ver${latest ? " latest" : ""}${flash === `ver-${zone}-${v.version}` ? " flash" : ""}`}>
                 <p className="mono">v{v.version}{latest ? ` · ${t.common.latest}` : ""}</p>
-                <span className={`sticker ${STICKER[v.family]}`}>{v.label}</span>
+                <span className={`sticker s-${toneOf(v.family, v.type)}`}>{v.label}</span>
                 <p className="mono">{t.family[v.family]}{v.detail ? ` · ${v.detail}` : ""}</p>
               </div>
             </li>
@@ -102,7 +101,7 @@ function Switcher({ t, presets, current, busy, onApply, labels, hint, path, oper
       <div className="options" role="group" aria-label={t.switcher.title}>
         {presets.map((p) => (
           <button key={p.id} type="button" className="option mono" aria-pressed={p.id === chosen} onClick={() => setPick(p.id)}>
-            <span className={`dot f-${p.family}`} aria-hidden="true" />
+            <span className={`dot t-${toneOf(p.family, p.id)}`} aria-hidden="true" />
             {labels?.[p.id] ?? p.label}
             {p.id === current ? <small> · {t.switcher.current}</small> : null}
           </button>
@@ -429,7 +428,7 @@ export default function Dashboard() {
                 {state.ledger.enc.map((e) => (
                   <li key={e.id} className={hl(`enc-${e.id}`).trim()}>
                     <div className="rowhead">
-                      <Chip family={e.family}>v{e.version} · {e.algorithm}</Chip>
+                      <Chip family={e.family} algorithm={e.algorithm}>v{e.version} · {e.algorithm}</Chip>
                       <span className="mono">{clock(e.createdAt)}</span>
                       {e.rewraps.map((r, i) => <span key={i} className="mono">rewrap v{r.fromVersion} {r.fromAlgorithm} → v{r.toVersion}</span>)}
                       <span className="actions">
@@ -478,7 +477,7 @@ export default function Dashboard() {
                 {state.ledger.sign.map((e) => (
                   <li key={e.id} className={hl(`sign-${e.id}`).trim()}>
                     <div className="rowhead">
-                      <Chip family={e.family}>v{e.version} · {e.algorithm}</Chip>
+                      <Chip family={e.family} algorithm={e.algorithm}>v{e.version} · {e.algorithm}</Chip>
                       <span className="mono">{clock(e.createdAt)} · {t.sign.message}: {short(e.message, 40)}</span>
                       <span className="actions">
                         <button className="btn btn-sm" type="button" disabled={busy === `v-${e.id}`} onClick={() => verify(e, false)}>{t.sign.verify}</button>
@@ -516,7 +515,7 @@ export default function Dashboard() {
                 return (
                   <div key={i.id} className={`issuer${retired ? " retired" : ""}`}>
                     <h3 className="ui">{i.name}</h3>
-                    {i.cert && <span><span className={`sticker ${STICKER[i.cert.publicKeyFamily]}`}>{i.cert.publicKeyAlgorithm}</span></span>}
+                    {i.cert && <span><span className={`sticker s-${toneOf(i.cert.publicKeyFamily)}`}>{i.cert.publicKeyAlgorithm}</span></span>}
                     {i.cert && <p className="mono">{i.cert.subject} · {i.cert.selfSigned ? t.pki.selfSigned : `${t.pki.signedBy} ${i.cert.issuer} (${i.cert.signatureAlgorithm})`}</p>}
                     {i.cert && <p className="mono">{t.pki.validUntil} {day(i.cert.notAfter)} · {i.cert.derBytes} {t.common.bytes}</p>}
                     <p className="mono">{t.pki.usage}: {retired ? t.pki.retired : i.usage.join(", ")}{i.isDefault ? ` · ${t.pki.default}` : ""}</p>

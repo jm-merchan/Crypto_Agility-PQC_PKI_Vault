@@ -26,6 +26,8 @@ npx tsc --noEmit     # type check — the only static check available
 
 There is no test suite and no linter configured.
 
+Next.js here is 16.x, with breaking changes relative to older versions. Before writing Next-specific code (route handlers, `instrumentation.ts`, config, caching), read the matching guide in `app/node_modules/next/dist/docs/` instead of relying on memory. `app/AGENTS.md` says the same; `next dev` generates it and re-creates it if deleted, so commit it rather than removing it.
+
 Local `npm run dev` outside the cluster: `lib/vault.ts` falls back to `VAULT_TOKEN` when the ServiceAccount token file is absent. Use the values in `.work/config.env` plus `NODE_EXTRA_CA_CERTS=.work/vault.ca`, with the Vault port-forward up. The HTTPS listener on :3443 only starts if `TLS_DIR` contains `tls.crt`/`tls.key`.
 
 Rebuild and redeploy the app into minikube (what notebook section 7 does):
@@ -76,7 +78,7 @@ Sessions are cached per identity on `globalThis`, re-login happens 30 s before e
 
 The app only knows key names and a role name (env vars in `k8s/app.yaml`, defaults in `lib/vault.ts` `config`). The algorithm of a ciphertext/signature is derived after the fact from the `vault:v<N>:` prefix plus `transit/keys/<key>/versions/<N>` (`lib/transit.ts`, cached 30 s). Note that Vault's `type` field on a key stays at the *original* type after an algorithm change; the current one is `latest_version_type`.
 
-Algorithm names appear only in `lib/presets.ts` (the bodies the operator buttons send verbatim to Vault) and `lib/algos.ts` (classification into `symmetric | classical | pqc | hybrid` for colouring). PKI presets rewrite the whole role each time — any field omitted from the body resets to its Vault default.
+Algorithm names appear only in `lib/presets.ts` (the bodies the operator buttons send verbatim to Vault) and `lib/algos.ts` (classification into `symmetric | classical | pqc | hybrid`, and `toneOf()` for the colour: one per asymmetric family, and one per algorithm within symmetric so AES → ChaCha20 is as visible as ECDSA → ML-DSA). PKI presets rewrite the whole role each time — any field omitted from the body resets to its Vault default.
 
 ### Request tracing
 
@@ -105,3 +107,21 @@ One `pki` mount with three issuers: `classic` (EC P-256 root, the default issuer
 ### Styling
 
 `app/src/app/tokens.css` is marked as generated from `brand/tokens.json` by `brand/build.mjs`, but that generator is not in this repo. Component styles are in `globals.css`; theme (`data-theme`) and language are persisted in `localStorage`.
+
+### Architecture diagrams: layout shared with the blog post
+
+The diagrams in `app/src/components/` (`TransitArchitecture.tsx`, `CertArchitecture.tsx`, on the `Architecture.tsx` canvas) were ported to the personal site for the blog post and then rearranged there. The site versions are the reference. The app's Transit and Certificates diagrams have been brought in line with them (same coordinates, but the app keeps its live data: real key versions, the role's current issuer and key type, the served algorithm). Reference files, in the site repo, a sibling checkout of this one (`../Personal_Site/site/src/components/diagrams/`): `Architecture.astro`, `TransitArchitecture.astro`, `TransitBeforeArchitecture.astro`, `CertArchitecture.astro`.
+
+All three read left to right on the 960-wide canvas: the consumer on the left, Vault on the right, straight horizontal arrows between them with their labels in the gap, and the Operator box **below** Vault with the orange arrow pointing up.
+
+- **Transit (sign / encrypt).** No Kubernetes zone: the app is a standalone `surface` node at `x=64 y=114 w=232 h=232` with a row of language icons (Next.js, Go, Rust, Python). Vault zone at `x=520 y=24 w=400 h=346`, Transit box at `x=532 y=78 w=376 h=280`. The two key versions are **stacked**, v1 on top (`x=544 y=114 w=352 h=96`) and v2 below (`y=250`). Arrows: 1 app → v1 at `y=146` (label above), 4 v1 → app at `y=186` dashed (label below), 3 app → v2 at `y=298` (label above), 2 Operator (`x=626 y=446 w=188 h=64`) → v2 going up at `x=720`. Height 534.
+- **Transit before 2.2** (site only, there is no app equivalent yet). Same canvas with two keys, `app-sign` and `app-sign-pqc`, instead of two versions. A Developer box sits below the app, mirroring the Operator, with an arrow up into the app, and the app node shows the code change as a two-line diff on translucent orange that appears with that arrow. Five steps: 1 sign with the old key, 2 operator creates the second key, 3 developer changes the code and redeploys, 4 app calls the new endpoint, 5 old signatures verify on the old endpoint.
+- **Certificates.** Kubernetes zone on the left (`x=24 y=24 w=300 h=490`) with Vault Secrets Operator, Secret and the app in a column, and the TLS client below it, outside the zone. Vault zone on the right (`x=520 y=24 w=416 h=346`) with the PKI box (`x=532 y=78 w=392 h=280`) holding the role (`x=544 y=114 w=156 h=232`) and the two CAs stacked to its right, classical on top and post-quantum below (`x=748 w=164 h=96`, `y=114` and `y=250`). VSO → role at `y=146`, the reply dashed at `y=186`. Arrow 3 is now a straight arrow from the role to the post-quantum CA, not a curve. Operator below Vault at `x=532 y=446`, arrow up into the role. Height 666.
+
+The app canvas already supports a list as a node `icon` (rendered as a row) and has the Go, Rust and Python icons in `app/src/lib/icons.ts`. It still lacks one site feature, needed only if the "before 2.2" diagram is ported: a node carrying `mark: { lines, step }` (highlighted mono lines that appear with a step, styled by `.dg-mark`).
+
+Wording used in the post, to keep the UI strings in `app/src/lib/i18n.ts` consistent with it: the app is "aplicación demo" / "demo app"; the CAs are "CA root clásica" and "CA root poscuántica" (both are roots; the cross-signed certificate is the "certificado de CA intermedia" and issues nothing); "raíz" and "puente" are no longer used on their own.
+
+## Open tests
+
+- **Does Chrome trust the ML-DSA root once imported?** Tested so far (notebook section 7): Chrome 159 completes the TLS 1.3 handshake with the ML-DSA-65 certificate. Not tested: whether it accepts the ML-DSA root as a trust anchor after importing it. To test, with the role `app` in its full ML-DSA state: import `.work/pqc-root.pem` (and only that root, not the classic one, so the cross-signed path cannot mask the result) into the login keychain with the raw cell in section 7, open `https://localhost:3443`, and record whether the padlock is clean or the page still warns, plus the Chrome version. Repeat with only `.work/classic-root.pem` trusted to see whether Chrome builds the path through the cross-signed certificate. The cell changes the user's keychain and asks for a password, so a human runs it; undo with the `security delete-certificate` commands in that cell. Record the result in the notebook prose (both languages) and in the blog post, which currently says it was not tested.

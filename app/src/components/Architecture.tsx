@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ICONS, type IconName } from "@/lib/icons";
+import { ICONS, NONZERO, type IconName } from "@/lib/icons";
 
 // Lienzo de los diagramas de arquitectura, portado del sitio (site/src/components/diagrams/Architecture.astro):
 // pocos nodos con icono, nombre y una o dos líneas; zonas que los agrupan; flechas rotuladas con lo que viaja.
@@ -18,7 +18,8 @@ export interface Group {
 export interface Box { x: number; y: number; w: number; h: number; name: string }
 export interface Node {
   x: number; y: number; w: number; h: number;
-  icon?: IconName; name: string;
+  /** Icono centrado sobre el nombre. Con varios, una fila de iconos (una aplicación en cualquier lenguaje). */
+  icon?: IconName | IconName[]; name: string;
   /** Una o dos líneas cortas en mono. */
   sub?: string[];
   /** `surface` cuando el nodo va fuera de una zona, sobre el fondo de la página. */
@@ -121,16 +122,21 @@ export default function Architecture({ title, height, groups, boxes = [], nodes,
         {nodes.map((n, i) => {
           const sub = n.sub ?? [];
           // Bloque icono + nombre + líneas, centrado en vertical dentro del nodo.
-          const block = (n.icon ? 34 : 0) + 16 + sub.length * 17;
+          const icons = n.icon ? [n.icon].flat() : [];
+          const block = (icons.length ? 34 : 0) + 16 + sub.length * 17;
           const top = n.y + (n.h - block) / 2;
           const cx = n.x + n.w / 2;
           return (
             <g key={n.step != null ? `${run}-${i}` : i} className={n.step != null ? "dg-edge" : undefined}
               style={n.step != null ? { animationDelay: `${Math.max(0, n.step - first) * STEP + 0.55}s` } : undefined}>
               <rect className={n.tone === "surface" ? "dg-zone" : "dg-box"} x={n.x} y={n.y} width={n.w} height={n.h} rx={14} />
-              {n.icon && <svg x={cx - 13} y={top} width={26} height={26} viewBox="0 0 24 24"><path className="dg-icon" fillRule="evenodd" d={ICONS[n.icon]} /></svg>}
-              <text className="dg-ui" x={cx} y={top + (n.icon ? 34 : 0) + 13} textAnchor="middle">{n.name}</text>
-              {sub.map((l, j) => <text key={j} className="dg-mono dg-2" x={cx} y={top + (n.icon ? 34 : 0) + 34 + j * 17} textAnchor="middle">{l}</text>)}
+              {icons.map((ic, j) => (
+                <svg key={ic} x={cx - (icons.length * 38 - 12) / 2 + j * 38} y={top} width={26} height={26} viewBox="0 0 24 24">
+                  <path className="dg-icon" fillRule={NONZERO.has(ic) ? "nonzero" : "evenodd"} d={ICONS[ic]} />
+                </svg>
+              ))}
+              <text className="dg-ui" x={cx} y={top + (icons.length ? 34 : 0) + 13} textAnchor="middle">{n.name}</text>
+              {sub.map((l, j) => <text key={j} className="dg-mono dg-2" x={cx} y={top + (icons.length ? 34 : 0) + 34 + j * 17} textAnchor="middle">{l}</text>)}
             </g>
           );
         })}
